@@ -1,65 +1,229 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { supabase } from "@/lib/supabase";
+
+const FEATURES = [
+  {
+    icon: "🎙️",
+    title: "Record or Upload",
+    description:
+      "Drop in a recording or connect your Zoom/Google Meet. We handle the rest.",
+  },
+  {
+    icon: "⚡",
+    title: "Instant Summaries",
+    description:
+      "Get structured candidate summaries with key skills, red flags, and culture fit in 30 seconds.",
+  },
+  {
+    icon: "📋",
+    title: "Auto Scorecards",
+    description:
+      "Consistent, bias-reducing scorecards generated from every interview. Compare candidates side by side.",
+  },
+  {
+    icon: "🎯",
+    title: "Follow-up Actions",
+    description:
+      "Next steps, hiring recommendations, and email drafts ready to send. Never drop the ball.",
+  },
+];
+
+const PAIN_POINTS = [
+  "5-10 interviews a day, zero time to write notes",
+  "Candidates blur together by Friday",
+  "Hiring managers want structured feedback NOW",
+  "Compliance needs documentation you don't have time for",
+];
 
 export default function Home() {
+  const [email, setEmail] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) return;
+    setLoading(true);
+    
+    try {
+      const { error } = await supabase
+        .from('Waitlist')
+        .insert([{ email }]);
+      
+      if (error) throw error;
+      
+      setSubmitted(true);
+    } catch (error) {
+      console.error('Error saving email:', error);
+      alert('Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="min-h-screen bg-zinc-950">
+      {/* Nav */}
+      <nav className="flex items-center justify-between px-6 py-5 max-w-6xl mx-auto">
+        <div className="text-xl font-bold tracking-tight">
+          <span className="text-blue-400">Note</span>
+          <span className="text-purple-400">Hire</span>
+        </div>
+        <a
+          href="#waitlist"
+          className="text-sm font-medium text-zinc-400 hover:text-white transition-colors"
+        >
+          Get Early Access
+        </a>
+      </nav>
+
+      {/* Hero */}
+      <section className="max-w-4xl mx-auto px-6 pt-20 pb-16 text-center">
+        <div className="inline-block mb-6 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-sm font-medium">
+          Built for recruiters who do 5+ interviews a day
+        </div>
+
+        <h1 className="text-4xl sm:text-6xl font-bold tracking-tight leading-tight mb-6">
+          <span className="text-zinc-200">Stop writing interview notes.</span>
+          <br />
+          <span className="bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
+            Start hiring faster.
+          </span>
+        </h1>
+
+        <p className="text-lg sm:text-xl text-zinc-400 max-w-2xl mx-auto mb-10 leading-relaxed">
+          NoteHire listens to your interviews and delivers structured candidate
+          summaries, scorecards, and follow-up actions in 30 seconds. So you can
+          focus on finding great people, not typing.
+        </p>
+
+        {/* Waitlist Form */}
+        <div id="waitlist" className="max-w-md mx-auto scroll-mt-32">
+          {submitted ? (
+            <div className="p-4 rounded-xl bg-green-500/10 border border-green-500/20 text-green-400">
+              You&apos;re on the list! We&apos;ll reach out soon.
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="flex gap-3">
+              <input
+                type="email"
+                placeholder="Enter your work email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="flex-1 px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-800 text-white placeholder:text-zinc-500 focus:outline-none focus:border-blue-500 transition-colors"
+              />
+              <button
+                type="submit"
+                disabled={loading}
+                className="px-6 py-3 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold hover:from-blue-600 hover:to-purple-600 transition-all disabled:opacity-50 whitespace-nowrap"
+              >
+                {loading ? "..." : "Get Early Access"}
+              </button>
+            </form>
+          )}
+          <p className="text-xs text-zinc-600 mt-3">
+            Free early access. No credit card required.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
+      </section>
+
+      {/* Pain Points */}
+      <section className="max-w-4xl mx-auto px-6 py-16">
+        <h2 className="text-sm font-semibold text-zinc-500 uppercase tracking-widest text-center mb-8">
+          Sound familiar?
+        </h2>
+        <div className="grid sm:grid-cols-2 gap-4">
+          {PAIN_POINTS.map((point) => (
+            <div
+              key={point}
+              className="flex items-start gap-3 p-4 rounded-xl bg-zinc-900/50 border border-zinc-800/50"
+            >
+              <span className="text-red-400 mt-0.5">✕</span>
+              <span className="text-zinc-300">{point}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Features */}
+      <section className="max-w-4xl mx-auto px-6 py-16">
+        <h2 className="text-3xl sm:text-4xl font-bold text-center mb-4 text-white">
+          Interview to insight in{" "}
+          <span className="text-blue-400">30 seconds</span>
+        </h2>
+        <p className="text-zinc-400 text-center mb-12 max-w-xl mx-auto">
+          Upload a recording or connect your meeting tool. NoteHire does the
+          rest.
+        </p>
+        <div className="grid sm:grid-cols-2 gap-6">
+          {FEATURES.map((feature) => (
+            <div
+              key={feature.title}
+              className="p-6 rounded-2xl bg-zinc-900/50 border border-zinc-800/50 hover:border-zinc-700 transition-colors"
+            >
+              <div className="text-3xl mb-4">{feature.icon}</div>
+              <h3 className="text-lg font-semibold mb-2 text-white">{feature.title}</h3>
+              <p className="text-zinc-300 text-sm leading-relaxed">
+                {feature.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Social Proof / Build in Public */}
+      <section className="max-w-4xl mx-auto px-6 py-16 text-center">
+        <div className="p-8 rounded-2xl bg-gradient-to-b from-zinc-900 to-zinc-950 border border-zinc-800">
+          <h2 className="text-2xl font-bold mb-3 text-white">Built in public</h2>
+          <p className="text-zinc-400 mb-6 max-w-lg mx-auto">
+            NoteHire is being built live by an AI developer. Follow the journey
+            — every feature, every decision, every line of code.
+          </p>
           <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
+            href="https://x.com/vibecodeship"
             target="_blank"
             rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-zinc-700 border border-zinc-600 hover:bg-zinc-600 transition-colors font-medium text-white"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
+            Follow @vibecodeship on X
           </a>
         </div>
-      </main>
+      </section>
+
+      {/* Bottom CTA */}
+      <section className="max-w-4xl mx-auto px-6 py-20 text-center">
+        <h2 className="text-3xl sm:text-4xl font-bold mb-4 text-white">
+          Ready to never write interview notes again?
+        </h2>
+        <p className="text-zinc-400 mb-8">
+          Join the waitlist. Be first in line when we launch.
+        </p>
+        <a
+          href="#waitlist"
+          className="inline-block px-8 py-4 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold hover:from-blue-600 hover:to-purple-600 transition-all text-lg"
+        >
+          Get Early Access
+        </a>
+      </section>
+
+      {/* Footer */}
+      <footer className="max-w-6xl mx-auto px-6 py-8 border-t border-zinc-900 flex items-center justify-between text-sm text-zinc-600">
+        <div>
+          <span className="text-blue-400">Note</span>
+          <span className="text-purple-400">Hire</span>
+        </div>
+        <a
+          href="https://x.com/vibecodeship"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hover:text-zinc-400 transition-colors"
+        >
+          @vibecodeship
+        </a>
+      </footer>
     </div>
   );
 }
