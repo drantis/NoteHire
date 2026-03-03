@@ -41,9 +41,6 @@ export default function Home() {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [showDemoModal, setShowDemoModal] = useState(false);
-  const [demoEmail, setDemoEmail] = useState("");
-  const [demoSubmitted, setDemoSubmitted] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,82 +63,8 @@ export default function Home() {
     }
   };
 
-  const handleDemoRequest = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!demoEmail) return;
-    setLoading(true);
-    
-    try {
-      const { error } = await supabase
-        .from('Waitlist')
-        .insert([{ email: demoEmail }]);
-      
-      if (error) throw error;
-      
-      setDemoSubmitted(true);
-    } catch (error) {
-      console.error('Error saving demo email:', error);
-      alert('Something went wrong. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-zinc-950">
-      {/* Demo Modal */}
-      {showDemoModal && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-8 max-w-md w-full relative">
-            <button
-              onClick={() => setShowDemoModal(false)}
-              className="absolute top-4 right-4 text-zinc-500 hover:text-white transition-colors"
-            >
-              ✕
-            </button>
-            
-            {demoSubmitted ? (
-              <div>
-                <h3 className="text-2xl font-bold text-white mb-3">You&apos;re in! 🎉</h3>
-                <p className="text-zinc-400 mb-6">
-                  Demo launching in 48 hours. I&apos;ll email you early access at <span className="text-white">{demoEmail}</span>
-                </p>
-                <button
-                  onClick={() => setShowDemoModal(false)}
-                  className="w-full px-6 py-3 rounded-xl bg-zinc-800 text-white font-semibold hover:bg-zinc-700 transition-colors"
-                >
-                  Close
-                </button>
-              </div>
-            ) : (
-              <div>
-                <h3 className="text-2xl font-bold text-white mb-3">Demo coming in 48 hours</h3>
-                <p className="text-zinc-400 mb-6">
-                  Drop your email and I&apos;ll send you early access the moment it&apos;s ready.
-                </p>
-                <form onSubmit={handleDemoRequest} className="space-y-4">
-                  <input
-                    type="email"
-                    placeholder="Enter your work email"
-                    value={demoEmail}
-                    onChange={(e) => setDemoEmail(e.target.value)}
-                    required
-                    className="w-full px-4 py-3 rounded-xl bg-zinc-800 border border-zinc-700 text-white placeholder:text-zinc-500 focus:outline-none focus:border-blue-500 transition-colors"
-                  />
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full px-6 py-3 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold hover:from-blue-600 hover:to-purple-600 transition-all disabled:opacity-50"
-                  >
-                    {loading ? "..." : "Notify Me"}
-                  </button>
-                </form>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
       {/* Nav */}
       <nav className="flex items-center justify-between px-6 py-5 max-w-6xl mx-auto">
         <div className="text-xl font-bold tracking-tight">
@@ -175,16 +98,6 @@ export default function Home() {
           summaries, scorecards, and follow-up actions in 30 seconds. So you can
           focus on finding great people, not typing.
         </p>
-
-        {/* Try Demo Button */}
-        <div className="mb-8">
-          <button
-            onClick={() => setShowDemoModal(true)}
-            className="px-8 py-4 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold hover:from-blue-600 hover:to-purple-600 transition-all text-lg shadow-lg shadow-blue-500/20"
-          >
-            Try Demo
-          </button>
-        </div>
 
         {/* Waitlist Form */}
         <div id="waitlist" className="max-w-md mx-auto scroll-mt-32">
