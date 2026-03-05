@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 
 const FEATURES = [
@@ -127,6 +128,17 @@ export default function Home() {
           <p className="text-xs text-zinc-600 mt-3">
             Free early access. No credit card required.
           </p>
+        </div>
+
+        {/* Try Demo Button */}
+        <div className="mt-6">
+          <Link
+            href="/demo"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-zinc-900 border border-zinc-700 text-white font-medium hover:border-zinc-600 hover:bg-zinc-800 transition-all"
+          >
+            <span>🎙️</span>
+            <span>Try Live Demo</span>
+          </Link>
         </div>
       </section>
 
