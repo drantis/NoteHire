@@ -3,9 +3,17 @@
 import { useState } from "react";
 import Link from "next/link";
 
+interface SummaryData {
+  candidateSummary: string;
+  keyStrengths: string[];
+  areasOfConcern: string[];
+  nextSteps: string[];
+}
+
 export default function DemoPage() {
   const [file, setFile] = useState<File | null>(null);
   const [transcript, setTranscript] = useState("");
+  const [summary, setSummary] = useState<SummaryData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -25,6 +33,7 @@ export default function DemoPage() {
     setLoading(true);
     setError("");
     setTranscript("");
+    setSummary(null);
 
     try {
       const formData = new FormData();
@@ -40,9 +49,26 @@ export default function DemoPage() {
       }
 
       const data = await response.json();
-      setTranscript(data.transcript);
+      const transcriptText = data.transcript;
+
+      const summaryResponse = await fetch("/api/summarize", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ transcript: transcriptText }),
+      });
+
+      if (!summaryResponse.ok) {
+        throw new Error("Summary generation failed");
+      }
+
+      const summaryData = await summaryResponse.json();
+
+      setTranscript(transcriptText);
+      setSummary(summaryData.summary);
     } catch (err) {
-      setError("Failed to transcribe audio. Please try again.");
+      setError("Failed to process audio. Please try again.");
       console.error(err);
     } finally {
       setLoading(false);
@@ -115,18 +141,84 @@ export default function DemoPage() {
             disabled={!file || loading}
             className="w-full px-8 py-4 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold hover:from-blue-600 hover:to-purple-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed text-lg mb-8"
           >
-            {loading ? "Transcribing..." : "Transcribe Audio"}
+            {loading ? "Transcribing & Analyzing..." : "Transcribe & Analyze"}
           </button>
 
-          {/* Transcript Display */}
-          {transcript && (
-            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6">
-              <h2 className="text-xl font-bold text-white mb-4">
-                Transcript
-              </h2>
-              <div className="text-zinc-300 leading-relaxed whitespace-pre-wrap">
-                {transcript}
+          {/* Results Display */}
+          {summary && transcript && (
+            <div className="space-y-6">
+              <div className="bg-gradient-to-br from-blue-900/20 to-purple-900/20 border border-blue-500/30 rounded-2xl p-6">
+                <div className="flex items-center gap-2 mb-6">
+                  <span className="text-2xl">🎯</span>
+                  <h2 className="text-2xl font-bold text-white">
+                    Recruiter Notes
+                  </h2>
+                </div>
+
+                <div className="space-y-6">
+                  <div>
+                    <h3 className="text-sm font-semibold text-blue-400 uppercase tracking-wide mb-2">
+                      Candidate Summary
+                    </h3>
+                    <p className="text-zinc-200 leading-relaxed">
+                      {summary.candidateSummary}
+                    </p>
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-semibold text-green-400 uppercase tracking-wide mb-2">
+                      Key Strengths
+                    </h3>
+                    <ul className="space-y-2">
+                      {summary.keyStrengths.map((strength, idx) => (
+                        <li key={idx} className="flex items-start gap-2 text-zinc-200">
+                          <span className="text-green-400 mt-1">✓</span>
+                          <span>{strength}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-semibold text-yellow-400 uppercase tracking-wide mb-2">
+                      Areas of Concern
+                    </h3>
+                    <ul className="space-y-2">
+                      {summary.areasOfConcern.map((concern, idx) => (
+                        <li key={idx} className="flex items-start gap-2 text-zinc-200">
+                          <span className="text-yellow-400 mt-1">⚠</span>
+                          <span>{concern}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-semibold text-purple-400 uppercase tracking-wide mb-2">
+                      Recommended Next Steps
+                    </h3>
+                    <ul className="space-y-2">
+                      {summary.nextSteps.map((step, idx) => (
+                        <li key={idx} className="flex items-start gap-2 text-zinc-200">
+                          <span className="text-purple-400 mt-1">→</span>
+                          <span>{step}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
               </div>
+
+              <details className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
+                <summary className="px-6 py-4 cursor-pointer hover:bg-zinc-800/50 transition-colors">
+                  <span className="text-lg font-semibold text-white">
+                    View Full Transcript
+                  </span>
+                </summary>
+                <div className="px-6 pb-6 text-zinc-400 leading-relaxed text-sm">
+                  {transcript}
+                </div>
+              </details>
             </div>
           )}
         </div>
