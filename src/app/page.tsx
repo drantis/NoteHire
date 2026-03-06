@@ -7,27 +7,27 @@ import { supabase } from "@/lib/supabase";
 const FEATURES = [
   {
     icon: "🎙️",
-    title: "Record or Upload",
+    title: "Upload & Transcribe",
     description:
-      "Drop in a recording or connect your Zoom/Google Meet. We handle the rest.",
+      "Upload interview recordings. AI transcribes every word with speaker detection in seconds.",
   },
   {
     icon: "⚡",
-    title: "Instant Summaries",
+    title: "AI Recruiter Notes",
     description:
-      "Get structured candidate summaries with key skills, red flags, and culture fit in 30 seconds.",
+      "Get structured summaries with candidate overview, key strengths, red flags, and next steps.",
   },
   {
     icon: "📋",
     title: "Auto Scorecards",
     description:
-      "Consistent, bias-reducing scorecards generated from every interview. Compare candidates side by side.",
+      "Coming soon: Consistent scorecards for every interview. Compare candidates side by side.",
   },
   {
     icon: "🎯",
-    title: "Follow-up Actions",
+    title: "Compliance Ready",
     description:
-      "Next steps, hiring recommendations, and email drafts ready to send. Never drop the ball.",
+      "Coming soon: Automatic documentation for compliance and hiring manager updates.",
   },
 ];
 
@@ -35,7 +35,7 @@ const PAIN_POINTS = [
   "5-10 interviews a day, zero time to write notes",
   "Candidates blur together by Friday",
   "Hiring managers want structured feedback NOW",
-  "Compliance needs documentation you don't have time for",
+  "Need documentation but drowning in back-to-back calls",
 ];
 
 export default function Home() {
