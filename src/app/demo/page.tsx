@@ -130,7 +130,7 @@ export default function DemoPage() {
             Try the Demo
           </h1>
           <p className="text-lg text-zinc-400">
-            Upload an interview recording and see AI transcription in action
+            Upload an interview recording and see NoteHire in action
           </p>
         </div>
 
