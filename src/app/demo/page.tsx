@@ -16,10 +16,23 @@ export default function DemoPage() {
   const [summary, setSummary] = useState<SummaryData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [demoEmail, setDemoEmail] = useState("");
+  const [demoSubmitted, setDemoSubmitted] = useState(false);
+
+  const MAX_FILE_SIZE_MB = 4.5;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setFile(e.target.files[0]);
+      const selected = e.target.files[0];
+      const sizeMB = selected.size / (1024 * 1024);
+
+      if (sizeMB > MAX_FILE_SIZE_MB) {
+        setError(`File too large (${sizeMB.toFixed(1)}MB). Max upload size is ${MAX_FILE_SIZE_MB}MB — try a shorter clip. Full-length interview support coming soon.`);
+        setFile(null);
+        return;
+      }
+
+      setFile(selected);
       setError("");
     }
   };
@@ -75,6 +88,25 @@ export default function DemoPage() {
     }
   };
 
+  const handleDemoRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!demoEmail) return;
+
+    try {
+      const { supabase } = await import("@/lib/supabase");
+      const { error } = await supabase
+        .from("Waitlist")
+        .insert([{ email: demoEmail }]);
+
+      if (error) throw error;
+
+      setDemoSubmitted(true);
+    } catch (error) {
+      console.error("Error saving email:", error);
+      alert("Something went wrong. Please try again.");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-zinc-950">
       {/* Nav */}
@@ -118,14 +150,16 @@ export default function DemoPage() {
             >
               <div className="text-5xl mb-4">🎙️</div>
               {file ? (
-                <div className="text-white mb-2">{file.name}</div>
+                <div className="text-white mb-2">
+                  {file.name} <span className="text-zinc-500">({(file.size / (1024 * 1024)).toFixed(1)}MB)</span>
+                </div>
               ) : (
                 <div className="text-zinc-400 mb-2">
                   Click to upload audio file
                 </div>
               )}
               <div className="text-sm text-zinc-600">
-                Supports MP3, WAV, M4A, and more
+                Supports MP3, WAV, M4A, and more (max {MAX_FILE_SIZE_MB}MB)
               </div>
             </label>
           </div>
@@ -219,6 +253,38 @@ export default function DemoPage() {
                   {transcript}
                 </div>
               </details>
+
+              {/* Demo Call CTA */}
+              <div className="bg-gradient-to-br from-green-900/20 to-blue-900/20 border border-green-500/30 rounded-2xl p-8 text-center">
+                <h3 className="text-2xl font-bold text-white mb-3">
+                  Want this for your team?
+                </h3>
+                <p className="text-zinc-300 mb-6 max-w-lg mx-auto">
+                  Book a 15-min demo call. We'll walk through your interview process and show you how NoteHire saves 5+ hours/week per recruiter.
+                </p>
+                {demoSubmitted ? (
+                  <div className="p-4 rounded-xl bg-green-500/10 border border-green-500/20 text-green-400">
+                    Thanks! We'll reach out within 24 hours to schedule your demo.
+                  </div>
+                ) : (
+                  <form onSubmit={handleDemoRequest} className="max-w-md mx-auto flex gap-3">
+                    <input
+                      type="email"
+                      placeholder="Your work email"
+                      value={demoEmail}
+                      onChange={(e) => setDemoEmail(e.target.value)}
+                      required
+                      className="flex-1 px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-700 text-white placeholder:text-zinc-500 focus:outline-none focus:border-green-500 transition-colors"
+                    />
+                    <button
+                      type="submit"
+                      className="px-6 py-3 rounded-xl bg-gradient-to-r from-green-500 to-blue-500 text-white font-semibold hover:from-green-600 hover:to-blue-600 transition-all whitespace-nowrap"
+                    >
+                      Book Demo
+                    </button>
+                  </form>
+                )}
+              </div>
             </div>
           )}
         </div>
