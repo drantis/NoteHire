@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "NoteHire - AI Interview Notes for Recruiters",
+  title: "NoteHire - AI Interview Notes for Zoom, Teams and Slack",
   description:
-    "Stop writing interview notes. NoteHire listens to your interviews and delivers structured candidate summaries, scorecards, and follow-up actions in 30 seconds.",
+    "Connect Zoom, Microsoft Teams or Slack. When the interview ends, NoteHire turns the recording into a structured candidate summary, strengths, concerns and next steps.",
 };
 
 export default function RootLayout({
