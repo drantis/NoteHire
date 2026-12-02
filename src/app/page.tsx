@@ -42,6 +42,12 @@ const SOURCES = [
   },
 ];
 
+// Live first, so visitors see what exists today before what is coming.
+const GROUPS = [
+  { status: "Live", heading: "Available now", note: "Works today, no setup on the meeting side." },
+  { status: "Early access", heading: "Early access", note: "Connect your meeting apps. Join the waitlist to get in." },
+];
+
 const STEPS = [
   { n: "1", title: "Connect", body: "Link Zoom, Teams or Slack, or just share a browser tab." },
   { n: "2", title: "Interview", body: "Run your call like normal. No bot in the room, no recording to manage." },
@@ -195,21 +201,31 @@ export default function Home() {
         <p className="text-zinc-400 text-center mb-12 max-w-xl mx-auto">
           No more downloading a recording just to upload it again.
         </p>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {SOURCES.map((s) => (
-            <div
-              key={s.name}
-              className="p-6 rounded-2xl bg-zinc-900/50 border border-zinc-800/50 hover:border-zinc-700 transition-colors"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-sm font-semibold text-zinc-300">{s.name}</span>
-                <span className={`text-xs px-2 py-0.5 rounded-full border ${s.tone}`}>{s.status}</span>
-              </div>
-              <h3 className="text-lg font-semibold mb-2 text-white">{s.title}</h3>
-              <p className="text-zinc-400 text-sm leading-relaxed">{s.body}</p>
+        {GROUPS.map((g) => (
+          <div key={g.status} className="mb-12 last:mb-0">
+            <div className="mb-4">
+              <h3 className="text-sm font-semibold text-zinc-300 uppercase tracking-widest">
+                {g.heading}
+              </h3>
+              <p className="text-sm text-zinc-500">{g.note}</p>
             </div>
-          ))}
-        </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {SOURCES.filter((s) => s.status === g.status).map((s) => (
+                <div
+                  key={s.name}
+                  className="p-6 rounded-2xl bg-zinc-900/50 border border-zinc-800/50 hover:border-zinc-700 transition-colors"
+                >
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-sm font-semibold text-zinc-300">{s.name}</span>
+                    <span className={`text-xs px-2 py-0.5 rounded-full border ${s.tone}`}>{s.status}</span>
+                  </div>
+                  <h3 className="text-lg font-semibold mb-2 text-white">{s.title}</h3>
+                  <p className="text-zinc-400 text-sm leading-relaxed">{s.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
       </section>
 
       {/* Output preview */}
